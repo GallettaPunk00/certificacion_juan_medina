@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pelicula.nombre }} - CinePedia{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-20">
+            <h2>🎬 {{ pelicula.nombre }}</h2>
+            <div class="actions">
+                {% if pelicula.usuario_id == session.user_id %}
+                    <a href="/cine/editar/{{ pelicula.id }}" class="btn btn-success">Editar</a>
+                    <a href="/cine/eliminar/{{ pelicula.id }}" 
+                       class="btn btn-danger" 
+                       onclick="return confirmDelete('¿Estás seguro de que quieres eliminar esta película?')">Eliminar</a>
+                {% endif %}
+                <a href="/cine" class="btn btn-secondary">Volver al Dashboard</a>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+            <div>
+                <h3>📋 Información</h3>
+                <p><strong>Director:</strong> {{ pelicula.director }}</p>
+                <p><strong>Fecha de Estreno:</strong> {{ pelicula.fecha_estreno.strftime('%d/%m/%Y') }}</p>
+                <p><strong>Publicado por:</strong> {{ pelicula.usuario_nombre }} {{ pelicula.usuario_apellido }}</p>
+                <p><strong>Fecha de publicación:</strong> {{ pelicula.created_at.strftime('%d/%m/%Y a las %H:%M') }}</p>
+            </div>
+            <div>
+                <h3>📖 Sinopsis</h3>
+                <p style="line-height: 1.6; color: #34495e;">{{ pelicula.sinopsis }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de comentarios -->
+    <div class="comments-section">
+        <div class="card">
+            <h3>💬 Comentarios</h3>
+            
+            <!-- Formulario para agregar comentario -->
+            {% if pelicula.usuario_id != session.user_id %}
+            <form action="/cine/comentario" method="POST" id="comentarioForm" style="margin-bottom: 30px;">
+                <input type="hidden" name="pelicula_id" value="{{ pelicula.id }}">
+                <div class="form-group">
+                    <label for="contenido">Agregar comentario:</label>
+                    <textarea id="contenido" name="contenido" class="form-control" 
+                              placeholder="Escribe tu comentario sobre esta película..." 
+                              rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Comentar</button>
+            </form>
+            {% else %}
+            <div class="alert alert-success" style="margin-bottom: 30px;">
+                No puedes comentar tu propia película.
+            </div>
+            {% endif %}
+
+            <!-- Lista de comentarios -->
+            {% if comentarios %}
+                {% for comentario in comentarios %}
+                <div class="comment fade-in">
+                    <div class="author">{{ comentario.usuario_nombre }} {{ comentario.usuario_apellido }}</div>
+                    <div class="content">{{ comentario.contenido }}</div>
+                    <div class="date">{{ comentario.created_at.strftime('%d/%m/%Y a las %H:%M') }}</div>
+                    {% if comentario.usuario_id == session.user_id %}
+                        <div style="margin-top: 10px;">
+                            <a href="/cine/comentario/eliminar/{{ comentario.id }}" 
+                               class="btn btn-danger" 
+                               style="padding: 5px 10px; font-size: 12px;"
+                               onclick="return confirmDelete('¿Estás seguro de que quieres eliminar este comentario?')">Eliminar</a>
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center" style="padding: 30px; color: #7f8c8d;">
+                    <p>No hay comentarios aún. ¡Sé el primero en comentar!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('comentarioForm').addEventListener('submit', function(e) {
+        if (!validateForm('comentarioForm')) {
+            e.preventDefault();
+            alert('Por favor, escribe un comentario.');
+            return;
+        }
+        
+        const contenido = document.getElementById('contenido').value.trim();
+        if (contenido.length < 3) {
+            e.preventDefault();
+            alert('El comentario debe tener al menos 3 caracteres.');
+            return;
+        }
+        
+        if (contenido.length > 500) {
+            e.preventDefault();
+            alert('El comentario no puede exceder los 500 caracteres.');
+            return;
+        }
+    });
+</script>
+{% endblock %}

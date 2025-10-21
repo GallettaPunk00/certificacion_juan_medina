@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Película - CinePedia{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="card">
+        <h2>🎬 Nueva Película</h2>
+        
+        <form action="/cine/nueva" method="POST" id="peliculaForm">
+            <div class="form-group">
+                <label for="nombre">Nombre de la Película:</label>
+                <input type="text" id="nombre" name="nombre" class="form-control" 
+                       value="{{ form_data.nombre if form_data else '' }}" 
+                       placeholder="Ej: El Padrino" required>
+            </div>
+
+            <div class="form-group">
+                <label for="director">Director:</label>
+                <input type="text" id="director" name="director" class="form-control" 
+                       value="{{ form_data.director if form_data else '' }}" 
+                       placeholder="Ej: Francis Ford Coppola" required>
+            </div>
+
+            <div class="form-group">
+                <label for="fecha_estreno">Fecha de Estreno:</label>
+                <input type="date" id="fecha_estreno" name="fecha_estreno" class="form-control" 
+                       value="{{ form_data.fecha_estreno if form_data else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="sinopsis">Sinopsis:</label>
+                <textarea id="sinopsis" name="sinopsis" class="form-control" 
+                          placeholder="Escribe una breve descripción de la película..." required>{{ form_data.sinopsis if form_data else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-success">Crear Película</button>
+                <a href="/cine" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('peliculaForm').addEventListener('submit', function(e) {
+        if (!validateForm('peliculaForm')) {
+            e.preventDefault();
+            alert('Por favor, completa todos los campos requeridos.');
+            return;
+        }
+        
+        const fecha = new Date(document.getElementById('fecha_estreno').value);
+        const hoy = new Date();
+        
+        if (fecha > hoy) {
+            e.preventDefault();
+            alert('La fecha de estreno no puede ser futura.');
+            return;
+        }
+    });
+</script>
+{% endblock %}

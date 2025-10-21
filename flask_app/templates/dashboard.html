@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CinePedia{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="search-section">
+        <h2>🔍 Buscar Películas</h2>
+        <form action="/cine" method="GET" class="search-form">
+            <div class="form-group">
+                <label for="search">Buscar por nombre o director:</label>
+                <input type="text" id="search" name="search" class="form-control" 
+                       placeholder="Escribe el nombre de la película o director..." 
+                       value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="year">Año de estreno:</label>
+                <input type="number" id="year" name="year" class="form-control" 
+                       placeholder="Ej: 2020" 
+                       value="{{ request.args.get('year', '') }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            {% if request.args.get('search') or request.args.get('year') %}
+                <a href="/cine" class="btn btn-secondary">Limpiar</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="d-flex justify-between align-center mb-20">
+            <h2>🎬 Todas las Películas</h2>
+            <a href="/cine/nueva" class="btn btn-success">➕ Nueva Película</a>
+        </div>
+
+        {% if peliculas %}
+            <div class="movies-grid">
+                {% for pelicula in peliculas %}
+                <div class="movie-card fade-in">
+                    <h3>{{ pelicula.nombre }}</h3>
+                    <div class="director">Director: {{ pelicula.director }}</div>
+                    <div class="date">Estreno: {{ pelicula.fecha_estreno.strftime('%d/%m/%Y') }}</div>
+                    <div class="sinopsis">{{ pelicula.sinopsis }}</div>
+                    <div class="author">Publicado por: {{ pelicula.usuario_nombre }} {{ pelicula.usuario_apellido }}</div>
+                    
+                    <div class="actions">
+                        <a href="/cine/{{ pelicula.id }}" class="btn btn-primary">Ver Detalles</a>
+                        {% if pelicula.usuario_id == session.user_id %}
+                            <a href="/cine/editar/{{ pelicula.id }}" class="btn btn-success">Editar</a>
+                            <a href="/cine/eliminar/{{ pelicula.id }}" 
+                               class="btn btn-danger" 
+                               onclick="return confirmDelete('¿Estás seguro de que quieres eliminar esta película?')">Eliminar</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center" style="padding: 50px;">
+                <h3 style="color: #7f8c8d; margin-bottom: 20px;">🎬 No hay películas disponibles</h3>
+                <p style="color: #95a5a6; margin-bottom: 30px;">
+                    {% if request.args.get('search') or request.args.get('year') %}
+                        No se encontraron películas con los criterios de búsqueda.
+                    {% else %}
+                        ¡Sé el primero en agregar una película!
+                    {% endif %}
+                </p>
+                <a href="/cine/nueva" class="btn btn-success">➕ Agregar Primera Película</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
